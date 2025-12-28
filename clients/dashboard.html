@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - E-Arsip</title>
+    <link rel="stylesheet" href="./assets/css/style.css?v=3">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand">E-Arsip</div>
+            <div class="navbar-user">
+                <div class="user-info">
+                    <div class="user-name" id="userName">Loading...</div>
+                    <div class="user-role" id="userRole"></div>
+                </div>
+                <button class="btn-logout" onclick="handleLogout()">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <div class="page-header">
+            <h1>Dashboard</h1>
+            <p>Kelola dokumen arsip digital Anda</p>
+        </div>
+
+        <!-- Search and Filter -->
+        <div class="card">
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="Cari judul atau nama file...">
+                <select id="categoryFilter">
+                    <option value="">Semua Kategori</option>
+                </select>
+                <button class="btn btn-primary" onclick="loadDocuments()">Cari</button>
+                <button class="btn btn-success" onclick="showUploadModal()" id="uploadBtn" style="display: none;">+
+                    Upload Dokumen</button>
+            </div>
+        </div>
+
+        <!-- Documents Table -->
+        <div class="card">
+            <div id="loadingContainer" class="loading">
+                <div class="spinner"></div>
+                <p>Memuat dokumen...</p>
+            </div>
+
+            <div id="tableContainer" style="display: none;">
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Judul</th>
+                                <th>File</th>
+                                <th>Kategori</th>
+                                <th>Tags</th>
+                                <th>Uploader</th>
+                                <th>Tanggal</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="documentsTableBody">
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="pagination" id="paginationContainer">
+                </div>
+            </div>
+
+            <div id="emptyContainer" class="empty-state" style="display: none;">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                    </path>
+                </svg>
+                <h3>Tidak ada dokumen</h3>
+                <p>Belum ada dokumen yang diupload</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload/Edit Modal -->
+    <div class="modal" id="uploadModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Upload Dokumen</h2>
+            </div>
+            <form id="uploadForm">
+                <input type="hidden" id="docId">
+                <div class="form-group">
+                    <label for="docTitle">Judul *</label>
+                    <input type="text" id="docTitle" required>
+                </div>
+                <div class="form-group">
+                    <label for="docFile">File (PDF, DOC, DOCX) <span id="fileRequiredStar">*</span></label>
+                    <input type="file" id="docFile" accept=".pdf,.doc,.docx">
+                    <small id="currentFileText" style="display: none; color: #666; margin-top: 5px;">File saat ini:
+                        <span id="currentFileName"></span></small>
+                </div>
+                <div class="form-group">
+                    <label for="docCategory">Kategori</label>
+                    <select id="docCategory">
+                        <option value="">-- Pilih Kategori --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="docTags">Tags (pisahkan dengan koma)</label>
+                    <input type="text" id="docTags" placeholder="contoh: BA, Rapat, 2025">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeUploadModal()">Batal</button>
+                    <button type="submit" class="btn btn-primary" id="btnSubmit">Upload</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- View Modal -->
+    <div class="modal" id="viewModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Detail Dokumen</h2>
+            </div>
+            <div id="viewContent">
+                <div class="form-group">
+                    <label>Judul</label>
+                    <div id="viewTitle" style="font-weight: bold;"></div>
+                </div>
+                <div class="form-group">
+                    <label>File</label>
+                    <div id="viewFile"></div>
+                </div>
+                <div class="form-group">
+                    <label>Kategori</label>
+                    <div id="viewCategory"></div>
+                </div>
+                <div class="form-group">
+                    <label>Tags</label>
+                    <div id="viewTags"></div>
+                </div>
+                <div class="form-group">
+                    <label>Uploader</label>
+                    <div id="viewUploader"></div>
+                </div>
+                <div class="form-group">
+                    <label>Waktu Upload</label>
+                    <div id="viewDate"></div>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-primary" onclick="closeViewModal()">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="./assets/js/api-client.js"></script>
+    <script src="./assets/js/auth.js"></script>
+    <script src="./assets/js/dashboard.js?v=3"></script>
+</body>
+
+</html>

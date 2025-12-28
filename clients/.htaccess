@@ -1,0 +1,15 @@
+# Redirect index.php to index.html
+RewriteEngine On
+RewriteBase /e-arsip/clients/
+
+# Redirect index.php to index.html
+RewriteRule ^index\.php$ index.html [R=301,L]
+
+# Default document
+DirectoryIndex index.html
+
+# Security: Prevent access to old PHP files
+<FilesMatch "^(dashboard|upload)\.php$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>

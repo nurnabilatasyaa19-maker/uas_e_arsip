@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daftar - E-Arsip</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="./assets/css/auth.css">
+</head>
+
+<body>
+    <!-- Background Decoration -->
+    <div class="auth-background">
+        <div class="circle circle-1"></div>
+        <div class="circle circle-2"></div>
+        <div class="circle circle-3"></div>
+    </div>
+
+    <div class="auth-container">
+        <div class="container">
+            <div class="row justify-content-center align-items-center min-vh-100 py-5">
+                <div class="col-md-6 col-lg-5">
+                    <!-- Register Card -->
+                    <div class="auth-card">
+                        <!-- Logo & Header -->
+                        <div class="auth-header text-center">
+                            <div class="logo-circle mb-3">
+                                <i class="fas fa-user-plus"></i>
+                            </div>
+                            <h1 class="fw-bold mb-2">Daftar Akun</h1>
+                            <p class="text-muted">Buat akun baru untuk mengakses E-Arsip</p>
+                        </div>
+
+                        <!-- Alert Container -->
+                        <div id="alertContainer"></div>
+
+                        <!-- Register Form -->
+                        <form id="registerForm">
+                            <div class="mb-3">
+                                <label for="username" class="form-label">
+                                    <i class="fas fa-user me-2"></i>Username <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" class="form-control" id="username" name="username"
+                                    placeholder="Minimal 3 karakter" required minlength="3">
+                                <small class="text-muted">Minimal 3 karakter</small>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="fullname" class="form-label">
+                                    <i class="fas fa-id-card me-2"></i>Nama Lengkap <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" class="form-control" id="fullname" name="fullname"
+                                    placeholder="Masukkan nama lengkap" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="password" class="form-label">
+                                    <i class="fas fa-lock me-2"></i>Password <span class="text-danger">*</span>
+                                </label>
+                                <div class="password-input-wrapper">
+                                    <input type="password" class="form-control" id="password" name="password"
+                                        placeholder="Minimal 6 karakter" required minlength="6">
+                                    <button type="button" class="password-toggle"
+                                        onclick="togglePassword('password', 'toggleIcon1')">
+                                        <i class="fas fa-eye" id="toggleIcon1"></i>
+                                    </button>
+                                </div>
+                                <div class="password-strength mt-2">
+                                    <div class="password-strength-bar" id="strengthBar"></div>
+                                </div>
+                                <small class="text-muted">Minimal 6 karakter</small>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="confirmPassword" class="form-label">
+                                    <i class="fas fa-lock me-2"></i>Konfirmasi Password <span
+                                        class="text-danger">*</span>
+                                </label>
+                                <div class="password-input-wrapper">
+                                    <input type="password" class="form-control" id="confirmPassword"
+                                        name="confirmPassword" placeholder="Ulangi password" required>
+                                    <button type="button" class="password-toggle"
+                                        onclick="togglePassword('confirmPassword', 'toggleIcon2')">
+                                        <i class="fas fa-eye" id="toggleIcon2"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="role" class="form-label">
+                                    <i class="fas fa-user-tag me-2"></i>Role
+                                </label>
+                                <select class="form-select" id="role" name="role">
+                                    <option value="3">
+                                        <i class="fas fa-eye"></i> Viewer (Hanya Lihat)
+                                    </option>
+                                    <option value="2">
+                                        <i class="fas fa-upload"></i> Staff (Lihat & Upload)
+                                    </option>
+                                </select>
+                                <small class="text-muted">
+                                    <i class="fas fa-info-circle me-1"></i>
+                                    Role Admin hanya bisa dibuat oleh Admin lain
+                                </small>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-lg w-100 mb-3" id="registerBtn">
+                                <span id="btnText">
+                                    <i class="fas fa-user-plus me-2"></i>Daftar
+                                </span>
+                            </button>
+                        </form>
+
+                        <!-- Links -->
+                        <div class="text-center">
+                            <a href="./login.html" class="text-decoration-none">
+                                <i class="fas fa-sign-in-alt me-1"></i>
+                                Sudah punya akun? <strong>Login di sini</strong>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Footer -->
+                    <div class="text-center mt-4">
+                        <p class="text-muted small">
+                            © 2025 E-Arsip. All rights reserved.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Custom Scripts -->
+    <script src="./assets/js/api-client.js"></script>
+    <script src="./assets/js/auth.js"></script>
+
+    <script>
+        // Toggle Password Visibility
+        function togglePassword(inputId, iconId) {
+            const passwordInput = document.getElementById(inputId);
+            const toggleIcon = document.getElementById(iconId);
+
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.classList.remove('fa-eye');
+                toggleIcon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.classList.remove('fa-eye-slash');
+                toggleIcon.classList.add('fa-eye');
+            }
+        }
+
+        // Redirect if already logged in
+        if (Auth.isLoggedIn()) {
+            window.location.href = './dashboard.html';
+        }
+
+        const registerForm = document.getElementById('registerForm');
+        const registerBtn = document.getElementById('registerBtn');
+        const btnText = document.getElementById('btnText');
+        const alertContainer = document.getElementById('alertContainer');
+        const passwordInput = document.getElementById('password');
+        const strengthBar = document.getElementById('strengthBar');
+
+        function showAlert(message, type = 'error') {
+            const iconMap = {
+                'error': 'fa-exclamation-circle',
+                'success': 'fa-check-circle',
+                'warning': 'fa-exclamation-triangle',
+                'info': 'fa-info-circle'
+            };
+
+            alertContainer.innerHTML = `
+                <div class="alert alert-${type === 'error' ? 'danger' : type} alert-dismissible fade show" role="alert">
+                    <i class="fas ${iconMap[type]} me-2"></i>
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+
+            // Scroll to top to show alert
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function clearAlert() {
+            alertContainer.innerHTML = '';
+        }
+
+        function setLoading(loading) {
+            registerBtn.disabled = loading;
+            if (loading) {
+                btnText.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Mendaftar...';
+            } else {
+                btnText.innerHTML = '<i class="fas fa-user-plus me-2"></i>Daftar';
+            }
+        }
+
+        // Password strength indicator
+        passwordInput.addEventListener('input', (e) => {
+            const password = e.target.value;
+            strengthBar.className = 'password-strength-bar';
+
+            if (password.length === 0) {
+                strengthBar.style.width = '0%';
+                strengthBar.removeAttribute('data-strength');
+            } else if (password.length < 6) {
+                strengthBar.style.width = '33%';
+                strengthBar.setAttribute('data-strength', 'weak');
+            } else if (password.length < 10) {
+                strengthBar.style.width = '66%';
+                strengthBar.setAttribute('data-strength', 'medium');
+            } else {
+                strengthBar.style.width = '100%';
+                strengthBar.setAttribute('data-strength', 'strong');
+            }
+        });
+
+        registerForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            clearAlert();
+
+            const username = document.getElementById('username').value.trim();
+            const fullname = document.getElementById('fullname').value.trim();
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const roleId = parseInt(document.getElementById('role').value);
+
+            // Validation
+            if (username.length < 3) {
+                showAlert('Username minimal 3 karakter', 'error');
+                return;
+            }
+
+            if (password.length < 6) {
+                showAlert('Password minimal 6 karakter', 'error');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                showAlert('Password dan konfirmasi password tidak sama', 'error');
+                return;
+            }
+
+            setLoading(true);
+
+            try {
+                const response = await api.register({
+                    username: username,
+                    full_name: fullname,
+                    password: password,
+                    role_id: roleId
+                });
+
+                if (response.success) {
+                    showAlert('✅ Pendaftaran berhasil! Silakan login dengan akun Anda.', 'success');
+
+                    // Clear form
+                    registerForm.reset();
+                    strengthBar.style.width = '0%';
+                    strengthBar.removeAttribute('data-strength');
+
+                    // Redirect to login after 2 seconds
+                    setTimeout(() => {
+                        window.location.href = './login.html';
+                    }, 2000);
+                } else {
+                    showAlert(response.message || 'Pendaftaran gagal', 'error');
+                    setLoading(false);
+                }
+            } catch (error) {
+                console.error('Register error:', error);
+
+                let errorMessage = 'Pendaftaran gagal. Silakan coba lagi.';
+
+                if (error.message.includes('Network error') || error.status === 0) {
+                    errorMessage = '⚠️ Tidak dapat terhubung ke server. Pastikan Laragon/XAMPP sudah berjalan!';
+                } else if (error.message.includes('already exists')) {
+                    errorMessage = 'Username sudah digunakan. Silakan pilih username lain.';
+                } else if (error.data && error.data.errors) {
+                    const errors = Object.values(error.data.errors).join(', ');
+                    errorMessage = errors;
+                } else {
+                    errorMessage = error.message;
+                }
+
+                showAlert(errorMessage, 'error');
+                setLoading(false);
+            }
+        });
+    </script>
+</body>
+
+</html>

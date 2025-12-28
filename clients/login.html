@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - E-Arsip</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="./assets/css/auth.css">
+</head>
+
+<body>
+    <!-- Background Decoration -->
+    <div class="auth-background">
+        <div class="circle circle-1"></div>
+        <div class="circle circle-2"></div>
+        <div class="circle circle-3"></div>
+    </div>
+
+    <div class="auth-container">
+        <div class="container">
+            <div class="row justify-content-center align-items-center min-vh-100">
+                <div class="col-md-5 col-lg-4">
+                    <!-- Login Card -->
+                    <div class="auth-card">
+                        <!-- Logo & Header -->
+                        <div class="auth-header text-center">
+                            <div class="logo-circle mb-3">
+                                <i class="fas fa-archive"></i>
+                            </div>
+                            <h1 class="fw-bold mb-2">E-Arsip</h1>
+                            <p class="text-muted">Sistem Manajemen Dokumen Digital</p>
+                        </div>
+
+                        <!-- Alert Container -->
+                        <div id="alertContainer"></div>
+
+                        <!-- Login Form -->
+                        <form id="loginForm">
+                            <div class="mb-3">
+                                <label for="username" class="form-label">
+                                    <i class="fas fa-user me-2"></i>Username
+                                </label>
+                                <input type="text" class="form-control form-control-lg" id="username" name="username"
+                                    placeholder="Masukkan username" required autocomplete="username">
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="password" class="form-label">
+                                    <i class="fas fa-lock me-2"></i>Password
+                                </label>
+                                <div class="password-input-wrapper">
+                                    <input type="password" class="form-control form-control-lg" id="password"
+                                        name="password" placeholder="Masukkan password" required
+                                        autocomplete="current-password">
+                                    <button type="button" class="password-toggle" onclick="togglePassword()">
+                                        <i class="fas fa-eye" id="toggleIcon"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-lg w-100 mb-3" id="loginBtn">
+                                <span id="btnText">
+                                    <i class="fas fa-sign-in-alt me-2"></i>Login
+                                </span>
+                            </button>
+                        </form>
+
+                        <!-- Divider -->
+                        <div class="divider">
+                            <span>atau</span>
+                        </div>
+
+                        <!-- Links -->
+                        <div class="text-center mb-3">
+                            <a href="./register.html" class="text-decoration-none">
+                                <i class="fas fa-user-plus me-1"></i>
+                                Belum punya akun? <strong>Daftar di sini</strong>
+                            </a>
+                        </div>
+
+                        <div class="text-center">
+                            <a href="./index.html" class="text-muted text-decoration-none">
+                                <i class="fas fa-arrow-left me-1"></i>
+                                Kembali ke Beranda
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Footer -->
+                    <div class="text-center mt-4">
+                        <p class="text-muted small">
+                            © 2025 E-Arsip. All rights reserved.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Custom Scripts -->
+    <script src="./assets/js/api-client.js"></script>
+    <script src="./assets/js/auth.js"></script>
+
+    <script>
+        // Toggle Password Visibility
+        function togglePassword() {
+            const passwordInput = document.getElementById('password');
+            const toggleIcon = document.getElementById('toggleIcon');
+
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.classList.remove('fa-eye');
+                toggleIcon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.classList.remove('fa-eye-slash');
+                toggleIcon.classList.add('fa-eye');
+            }
+        }
+
+        // Redirect if already logged in
+        if (Auth.isLoggedIn()) {
+            window.location.href = './dashboard.html';
+        }
+
+        const loginForm = document.getElementById('loginForm');
+        const loginBtn = document.getElementById('loginBtn');
+        const btnText = document.getElementById('btnText');
+        const alertContainer = document.getElementById('alertContainer');
+
+        function showAlert(message, type = 'error') {
+            const iconMap = {
+                'error': 'fa-exclamation-circle',
+                'success': 'fa-check-circle',
+                'warning': 'fa-exclamation-triangle',
+                'info': 'fa-info-circle'
+            };
+
+            alertContainer.innerHTML = `
+                <div class="alert alert-${type === 'error' ? 'danger' : type} alert-dismissible fade show" role="alert">
+                    <i class="fas ${iconMap[type]} me-2"></i>
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+        }
+
+        function clearAlert() {
+            alertContainer.innerHTML = '';
+        }
+
+        function setLoading(loading) {
+            loginBtn.disabled = loading;
+            if (loading) {
+                btnText.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Logging in...';
+            } else {
+                btnText.innerHTML = '<i class="fas fa-sign-in-alt me-2"></i>Login';
+            }
+        }
+
+        // Check if server is running
+        async function checkServer() {
+            try {
+                const response = await fetch(api.baseURL + '/');
+                if (!response.ok) {
+                    throw new Error('Server not responding');
+                }
+            } catch (error) {
+                // showAlert('⚠️ Server tidak berjalan! Pastikan Laragon/XAMPP sudah dijalankan.', 'warning');
+            }
+        }
+
+        // Check server on page load
+        checkServer();
+
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            clearAlert();
+
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+
+            if (!username || !password) {
+                showAlert('Silakan masukkan username dan password', 'error');
+                return;
+            }
+
+            setLoading(true);
+
+            try {
+                const response = await api.login(username, password);
+
+                if (response.success) {
+                    showAlert('Login berhasil! Mengalihkan...', 'success');
+                    setTimeout(() => {
+                        window.location.href = './dashboard.html';
+                    }, 500);
+                } else {
+                    showAlert(response.message || 'Login gagal', 'error');
+                    setLoading(false);
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                if (error.message.includes('Network error') || error.status === 0) {
+                    // showAlert('⚠️ Tidak dapat terhubung ke server. Pastikan Laragon/XAMPP sudah berjalan!', 'warning');
+                } else {
+                    showAlert(error.message || 'Login gagal. Silakan coba lagi.', 'error');
+                }
+                setLoading(false);
+            }
+        });
+    </script>
+</body>
+
+</html>
